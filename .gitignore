@@ -1,0 +1,23 @@
+# Hemmeligheter og lokale innstillinger
+.env
+.env.*
+*.key
+.claude/settings.local.json
+
+# Node / TypeScript
+node_modules/
+dist/
+dist-artifact/
+coverage/
+
+# Arbeidsfiler som bare ligger lokalt (som i «Hvem skylder»)
+.claude/
+CLAUDE.md
+docs/PRODUCT.md
+docs/notater/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

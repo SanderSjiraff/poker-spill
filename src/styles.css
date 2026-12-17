@@ -1,0 +1,216 @@
+/* Varm «Leire»-palett fra «Hvem skylder», med grønt filtbord. */
+:root {
+  --bg: #f7f3ee;
+  --flate: #fffcf9;
+  --valgt: #fbeadf;
+  --tekst: #2b211c;
+  --demp: #6e6259;
+  --linje: #efe2d8;
+  --aksent: #dd7331;
+  --pa-aksent: #2b1a12;
+  --knapp: #f2e8df;
+  --pluss: #3f7a55;
+  --minus: #a63d32;
+  --filt: #2f6b4f;
+  --filt-lys: #3d8461;
+  --kant: #5a3b2a;
+  --gull: #e8b04a;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--tekst); font: 16px/1.4 system-ui, sans-serif; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: default; }
+h1 { margin: 0; font-size: 28px; }
+p { margin: 0; }
+.demp { color: var(--demp); font-size: 14px; }
+.pluss { color: var(--pluss); }
+.minus { color: var(--minus); }
+
+.side { max-width: 480px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 18px; }
+
+/* Knapper */
+.knapp { background: var(--knapp); border: 0; border-radius: 14px; padding: 13px 16px; font-weight: 600; flex: 1; }
+.knapp.hoved { background: var(--aksent); color: var(--pa-aksent); }
+.knapp.fold { background: var(--flate); border: 1px solid var(--linje); }
+.knapp.stor { padding: 16px; font-size: 18px; }
+.knapper { display: flex; gap: 8px; }
+
+/* Oppsett */
+.felt { display: flex; flex-direction: column; gap: 8px; border: 0; margin: 0; padding: 0; }
+.felt > span, .felt > legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.felt input { background: var(--flate); border: 1px solid var(--linje); border-radius: 12px; padding: 12px; }
+.valgkort { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.valgkort button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.valgkort button { text-align: left; background: var(--flate); border: 2px solid var(--linje); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.valgkort button span { font-size: 13px; color: var(--demp); }
+.valgkort button.valgt { border-color: var(--aksent); background: var(--valgt); }
+.segmenter { display: flex; gap: 6px; }
+.segmenter button { flex: 1; background: var(--flate); border: 2px solid var(--linje); border-radius: 12px; padding: 10px 0; font-weight: 600; }
+.segmenter button.valgt { border-color: var(--aksent); background: var(--valgt); }
+
+/* Spillskjermen */
+.spill { max-width: 520px; margin: 0 auto; padding: 12px 10px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 100dvh; }
+.topplinje { display: flex; align-items: center; gap: 12px; padding: 0 4px; position: relative; z-index: 10; }
+.topplinje > div:not(.meny) { display: flex; flex-direction: column; }
+.topplinje .hoyre { text-align: right; margin-left: auto; }
+
+/* Meny (⚙) */
+.meny { position: relative; }
+.meny-knapp { height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--knapp); font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; }
+.meny-knapp span { font-size: 17px; }
+.meny-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); width: min(290px, calc(100vw - 24px));
+  background: var(--flate); border: 1px solid var(--linje); border-radius: 16px; padding: 14px;
+  box-shadow: 0 10px 30px rgb(43 26 18 / 0.2); display: flex; flex-direction: column; gap: 14px;
+  animation: inn-ned 0.15s ease-out;
+}
+.meny-rad { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.segmenter.smal button { padding: 8px 0; font-size: 14px; }
+.pagar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--valgt); border: 2px solid var(--aksent); border-radius: 16px; padding: 12px 14px; }
+.pagar .knapp { flex: none; }
+.bryter { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; cursor: pointer; }
+.bryter input { width: 22px; height: 22px; accent-color: var(--aksent); cursor: pointer; }
+.knapp.fare { background: var(--minus); color: #fff; }
+@keyframes inn-ned { from { opacity: 0; translate: 0 -6px; } }
+
+/* Bordet: filtet i midten, plassene rundt. Høyden tilpasses vinduet, så knappene alltid synes.
+   container-type gjør at animasjonene kan regne i prosent av bordet (cqw/cqh). */
+.bord { position: relative; height: clamp(330px, calc(100dvh - 330px), min(118vw, 560px)); container-type: size; }
+.under { min-height: 182px; display: flex; flex-direction: column; justify-content: flex-start; }
+.filt {
+  position: absolute; inset: 15% 11% 17%;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at 50% 40%, var(--filt-lys), var(--filt) 70%);
+  border: 10px solid var(--kant);
+  box-shadow: inset 0 0 24px rgb(0 0 0 / 0.35), 0 6px 16px rgb(43 26 18 / 0.25);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding-bottom: 5cqh; /* litt opp, så det er plass til boblen din over kortene dine */
+}
+.board { display: flex; gap: 4px; }
+.board .spillkort.middels { width: clamp(30px, 8.6cqw, 46px); height: auto; aspect-ratio: 5 / 7; font-size: clamp(14px, 3.7cqw, 19px); }
+.midten { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 90%; }
+.pott { color: #fff; font-weight: 700; display: flex; gap: 12px; font-size: 15px; text-shadow: 0 1px 2px rgb(0 0 0 / 0.4); }
+.pott span { display: inline-flex; align-items: center; gap: 5px; }
+.pott-liten { color: rgb(255 255 255 / 0.8); font-size: 12px; }
+.min-hand {
+  background: rgb(0 0 0 / 0.45); color: #fff; font-weight: 700; font-size: 15px; padding: 4px 12px;
+  border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.25); white-space: nowrap;
+}
+.vinnerlinje {
+  color: var(--gull); font-weight: 700; font-size: 14px; text-align: center; line-height: 1.3;
+  background: rgb(0 0 0 / 0.4); padding: 5px 12px; border-radius: 12px; animation: pop 0.3s ease-out 0.4s backwards;
+}
+
+/* Setene. Plasseringen settes i Bord.tsx (left/top i prosent). */
+.plass { position: absolute; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 96px; transition: opacity 0.3s, filter 0.3s; }
+.plass.bunn { width: 140px; }
+.plass-kort { display: flex; gap: 3px; min-height: 36px; }
+.plass.bunn .plass-kort { min-height: 56px; }
+.plass-boks {
+  background: var(--flate); border: 2px solid var(--linje); border-radius: 12px; padding: 4px 8px;
+  width: 100%; text-align: center; font-size: 13px; line-height: 1.25; box-shadow: 0 2px 6px rgb(43 26 18 / 0.15);
+}
+.plass-navn { display: flex; justify-content: center; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.plass-stack { font-variant-numeric: tabular-nums; }
+.plass-stil { font-size: 11px; color: var(--aksent); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.innsats { color: var(--aksent); font-weight: 700; font-variant-numeric: tabular-nums; display: flex; justify-content: center; align-items: center; gap: 4px; }
+.knapp-merke { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 1px solid var(--tekst); font-size: 10px; font-weight: 800; flex: none; }
+.plass.tur .plass-boks { border-color: var(--aksent); animation: puls 1.2s ease-in-out infinite; }
+.plass.vinner .plass-boks { border-color: var(--gull); background: #fff6df; }
+.plass.foldet, .plass.ute { opacity: 0.4; filter: grayscale(0.85); }
+@keyframes puls { 50% { box-shadow: 0 0 0 4px rgb(221 115 49 / 0.3); } }
+@container (max-width: 400px) {
+  .plass { width: 84px; }
+  .plass.bunn { width: 128px; }
+}
+
+/* Handlingsbobler: spretter fram ved hver ny handling */
+.boble {
+  position: absolute; left: 50%; bottom: 0; translate: -50% calc(100% + 1px); z-index: 3;
+  padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); animation: pop 0.25s ease-out;
+  background: #fff; color: var(--tekst); border: 1px solid var(--linje);
+}
+/* Din boble: midt over kortene dine, der du ser, ikke ute på siden. */
+.plass.bunn .boble { bottom: auto; top: 0; translate: -50% calc(-100% - 4px); font-size: 14px; padding: 3px 12px; }
+.boble.fold { background: #8d8681; color: #fff; border-color: transparent; }
+.boble.call { background: var(--pluss); color: #fff; border-color: transparent; }
+.boble.bet { background: var(--aksent); color: var(--pa-aksent); border-color: transparent; }
+.boble.allin { background: var(--minus); color: #fff; border-color: transparent; }
+.boble.vinn { background: var(--gull); color: var(--pa-aksent); border-color: transparent; font-size: 13px; animation-delay: 0.6s; animation-fill-mode: backwards; }
+.boble.vis { background: var(--tekst); color: #fff; border-color: transparent; }
+@keyframes pop { from { scale: 0.4; opacity: 0; } 70% { scale: 1.08; } }
+
+/* Chips */
+.chip {
+  display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none;
+  background: var(--aksent); border: 2px dashed #fff; box-shadow: 0 0 0 1px var(--aksent), 0 1px 2px rgb(0 0 0 / 0.3);
+}
+.chip.flytt {
+  position: absolute; width: 16px; height: 16px; translate: -50% -50%; z-index: 4; pointer-events: none;
+  animation: flytt 0.5s ease-in forwards;
+}
+@keyframes flytt {
+  0% { transform: translate(0, 0); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1cqw), calc(var(--dy) * 1cqh)); opacity: 0; }
+}
+
+/* Kort */
+.spillkort {
+  position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #fff; border-radius: 6px; border: 1px solid #d9cfc6; font-weight: 700; line-height: 1;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); color: #1d1a18; transition: transform 0.3s, filter 0.3s, box-shadow 0.3s;
+}
+.spillkort.rod { color: #c0392b; }
+.spillkort.liten { width: 26px; height: 36px; font-size: 12px; border-radius: 4px; }
+.spillkort.middels { width: 38px; height: 54px; font-size: 16px; }
+.spillkort.stor { width: 52px; height: 74px; font-size: 22px; }
+.spillkort .hjorne { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.spillkort .midt { display: none; }
+.spillkort.middels .hjorne, .spillkort.stor .hjorne { position: absolute; top: 3px; left: 4px; font-size: 0.8em; gap: 0; }
+.spillkort.middels .midt, .spillkort.stor .midt { display: block; font-size: 1.45em; margin: 0.5em 0 0 0.35em; }
+.spillkort.rygg {
+  background: repeating-linear-gradient(45deg, #c9622a 0 3px, #e58a52 3px 6px);
+  border: 2px solid #fff; box-shadow: inset 0 0 0 2px #c9622a, 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.spillkort.plass-tom { background: rgb(255 255 255 / 0.08); border: 1px dashed rgb(255 255 255 / 0.3); box-shadow: none; }
+.spillkort.vinnerkort { transform: translateY(-5px); box-shadow: 0 0 0 2px var(--gull), 0 6px 12px rgb(0 0 0 / 0.35); }
+.spillkort.dempet { filter: brightness(0.62) saturate(0.6); }
+/* Utdeling: fra midten av bordet til plassen. Snu: board-kort og kort som vises ved showdown. */
+.spillkort.utdelt { animation: del-ut 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+.spillkort.snu { animation: snu 0.38s ease-out backwards; }
+@keyframes del-ut { from { transform: translate(calc(var(--dx) * 1cqw), calc(var(--dy) * 1cqh)) rotate(-25deg) scale(0.6); opacity: 0; } }
+@keyframes snu { from { transform: perspective(400px) rotateY(90deg); opacity: 0.4; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .plass.tur .plass-boks, .spillkort.utdelt, .spillkort.snu, .boble, .vinnerlinje, .meny-panel { animation: none; }
+  .chip.flytt { display: none; }
+}
+
+/* Under bordet */
+.handlinger, .etter { background: var(--flate); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.handlinger .knapp, .etter .knapp { min-height: 52px; white-space: nowrap; }
+@media (max-width: 420px) {
+  .handlinger .knapp { padding: 13px 8px; font-size: 15px; }
+}
+.okning { display: flex; flex-direction: column; gap: 8px; }
+.okning input[type='range'] { flex: 1; min-width: 0; accent-color: var(--aksent); height: 28px; }
+.belop { display: flex; align-items: center; gap: 8px; }
+.belop button { width: 46px; height: 40px; flex: none; background: var(--knapp); border: 0; border-radius: 10px; font-size: 22px; font-weight: 700; line-height: 1; }
+.forslag { display: flex; gap: 6px; }
+.forslag button { flex: 1; background: var(--knapp); border: 2px solid transparent; border-radius: 10px; padding: 9px 0; font-size: 14px; }
+.forslag button.valgt { border-color: var(--aksent); }
+.venter { text-align: center; color: var(--demp); padding: 16px 0; }
+.resultat { font-weight: 600; }
+.melding { font-size: 18px; font-weight: 700; }
+
+.logg { font-size: 14px; color: var(--demp); padding: 0 4px; }
+.logg summary { cursor: pointer; }
+.logg ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px; }
+
+.oppsummering { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; background: var(--flate); padding: 16px; border-radius: 18px; }
+.oppsummering dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
