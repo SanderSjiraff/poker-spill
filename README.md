@@ -2,13 +2,20 @@
 
 Texas Hold'em (no-limit) mot datamotstandere i nettleseren. Bare lekepenger.
 
+**Spill her: https://sandersjiraff.github.io/poker-spill/**
+
+På mobilen kan du legge det på hjemskjermen. Da åpner det i fullskjerm med eget ikon, og det
+virker uten nett:
+- **iPhone (Safari):** Del-knappen → «Legg til på Hjem-skjerm».
+- **Android (Chrome):** menyen ⋮ → «Legg til på startsiden» / «Installer app».
+
 - **Cash game** (blinds 1/2, kjøp inn igjen om du går tom) eller **turnering** (alle starter med
   1500, blinds øker hver 10. hånd).
 - Du mot 1–5 boter, på nivåene **Lett**, **Middels** eller **Blandet**, der hver motstander har sin
   egen stil: Klippen (stram og passiv), Haien (stram og aggressiv), Synestasjonen (caller alt) og
   Galningen (bløffer og raiser).
 - Animasjoner, handlingsbobler og vinnerkortene løftet fram ved showdown. Meny med tempo,
-  automatisk neste hånd og lyd. Fungerer på mobil.
+  automatisk neste hånd, lyd og lyst/mørkt tema. Laget for mobil først.
 
 Pokerordene på skjermen er engelske (fold, call, raise …), resten er på norsk.
 
@@ -51,3 +58,10 @@ kortflaksen jevner seg ut. Svaret er big blinds vunnet per 100 hender og snittpl
 | `src/sim/` | Simulatoren. |
 | `src/ui/` | Skjermen (React). |
 | `scripts/` | `npm run sim` (kjøres med Node direkte). |
+
+## Publisering
+
+Hver push til `main` bygger og legger ut spillet på GitHub Pages
+(`.github/workflows/pages.yml`), men bare hvis testene, lint og bygget går gjennom.
+`vite.config.ts` lager offline-filen `sw.js` ved bygging, med lista over alle filene. Siden selv
+hentes fra nettet først, så en ny versjon kommer med en gang appen åpnes med nett.

@@ -55,7 +55,7 @@ p { margin: 0; }
 .pluss { color: var(--pluss); }
 .minus { color: var(--minus); }
 
-.side { max-width: 480px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 18px; }
+.side { max-width: 480px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 18px; }
 
 /* Knapper */
 .knapp { background: var(--knapp); border: 0; border-radius: 14px; padding: 13px 16px; font-weight: 600; flex: 1; }
