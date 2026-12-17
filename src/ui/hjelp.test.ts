@@ -113,19 +113,20 @@ describe('logg og resultat', () => {
 })
 
 describe('forslag', () => {
-  it('før flop: min, halv pot, pot og all-in', () => {
-    // Pot 3, call 2 → pot etter call 5. ½ pot: 2 + 3 = 5 (avrundet), pot: 2 + 5 = 7.
+  it('før flop: min, halv pot, tre kvart pot, pot og all-in', () => {
+    // Pot 3, call 2 → pot etter call 5. ½ pot: 2 + 3 = 5 (avrundet), ¾ pot: 2 + 4 = 6, pot: 2 + 5 = 7.
     expect(forslag(synFor(ny(), 0))).toEqual([
       { navn: 'Min', til: 4 },
       { navn: '½ pot', til: 5 },
+      { navn: '¾ pot', til: 6 },
       { navn: 'Pot', til: 7 },
       { navn: 'All-in', til: 100 },
     ])
   })
   it('bet etter flop er andel av potten', () => {
     const h = spill(ny(), 'call', 'call', 'check', 'check', 'check')
-    // Pot 6, ingen bet: ½ pot = 3, pot = 6. Sete 0 har tur.
-    expect(forslag(synFor(h, 0)).map((f) => f.til)).toEqual([2, 3, 6, 98])
+    // Pot 6, ingen bet: ½ pot = 3, ¾ pot = 5 (4,5 avrundet), pot = 6. Sete 0 har tur.
+    expect(forslag(synFor(h, 0)).map((f) => f.til)).toEqual([2, 3, 5, 6, 98])
   })
   it('ingen forslag når man ikke kan øke, og ingen like beløp', () => {
     expect(forslag(synFor(ny(), 1))).toEqual([]) // ikke din tur

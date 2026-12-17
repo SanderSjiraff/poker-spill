@@ -115,6 +115,7 @@ export function forslag(syn: Syn): { navn: string; til: number }[] {
   for (const [navn, til] of [
     ['Min', spenn.min],
     ['½ pot', tilFor(0.5)],
+    ['¾ pot', tilFor(0.75)],
     ['Pot', tilFor(1)],
     ['All-in', spenn.max],
   ] as const) {

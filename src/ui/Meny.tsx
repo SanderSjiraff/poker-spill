@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { TEMPO, type Innstillinger } from './innstillinger'
+import { TEMA, TEMPO, type Innstillinger, type Tema } from './innstillinger'
 
-// Menyen øverst til høyre: til hovedmenyen (spillet tas vare på), tempo, automatisk neste hånd,
-// lyd, og avslutt spillet.
+// Menyen øverst til høyre: til hovedmenyen (spillet tas vare på), handloggen, tempo,
+// automatisk neste hånd, lyd, tema, og avslutt spillet.
 export function Meny({
   inn,
   endre,
   onMeny,
   onAvslutt,
+  logg,
 }: {
   inn: Innstillinger
   endre: (e: Partial<Innstillinger>) => void
   onMeny: () => void
   onAvslutt: () => void
+  logg: { nr: number; linjer: string[] }
 }) {
   const [apen, setApen] = useState(false)
   const [sikker, setSikker] = useState(false)
@@ -53,6 +55,14 @@ export function Meny({
             Til hovedmenyen
           </button>
           <p className="demp">Spillet tas vare på, så du kan fortsette der du var.</p>
+          <details className="logg">
+            <summary>Hand history · hånd {logg.nr}</summary>
+            <ol>
+              {logg.linjer.map((l, i) => (
+                <li key={i}>{l}</li>
+              ))}
+            </ol>
+          </details>
           <div className="meny-rad">
             <span>Tempo</span>
             <div className="segmenter smal">
@@ -71,11 +81,28 @@ export function Meny({
             <span>Lyd</span>
             <input type="checkbox" checked={inn.lyd} onChange={(e) => endre({ lyd: e.target.checked })} />
           </label>
+          <TemaValg tema={inn.tema} endre={(tema) => endre({ tema })} />
           <button className={`knapp ${sikker ? 'fare' : ''}`} onClick={() => (sikker ? onAvslutt() : setSikker(true))}>
             {sikker ? 'Ja, avslutt spillet' : 'Avslutt spillet'}
           </button>
         </div>
       )}
+    </div>
+  )
+}
+
+// Auto (følger telefonen/PC-en), Lys eller Mørk. Brukes i menyen og på startskjermen.
+export function TemaValg({ tema, endre }: { tema: Tema; endre: (t: Tema) => void }) {
+  return (
+    <div className="meny-rad">
+      <span>Tema</span>
+      <div className="segmenter smal">
+        {TEMA.map((t) => (
+          <button key={t.tema} className={tema === t.tema ? 'valgt' : ''} aria-pressed={tema === t.tema} onClick={() => endre(t.tema)}>
+            {t.navn}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

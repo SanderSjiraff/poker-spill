@@ -42,17 +42,31 @@ const PLASSER: Record<number, string[]> = {
   5: ['bunn', 'venstre-nede', 'venstre-oppe', 'hoyre-oppe', 'hoyre-nede'],
   6: ['bunn', 'venstre-nede', 'venstre-oppe', 'topp', 'hoyre-oppe', 'hoyre-nede'],
 }
+// Setene står ute på kanten av filten, så filten kan være så stor som mulig.
 const PUNKT: Record<string, Punkt> = {
-  bunn: { x: 50, y: 89 },
+  bunn: { x: 50, y: 85 },
   topp: { x: 50, y: 10 },
-  venstre: { x: 12, y: 50 },
-  hoyre: { x: 88, y: 50 },
-  'venstre-oppe': { x: 13, y: 25 },
-  'hoyre-oppe': { x: 87, y: 25 },
-  'venstre-nede': { x: 13, y: 72 },
-  'hoyre-nede': { x: 87, y: 72 },
+  venstre: { x: 11, y: 46 },
+  hoyre: { x: 89, y: 46 },
+  'venstre-oppe': { x: 12, y: 25 },
+  'hoyre-oppe': { x: 88, y: 25 },
+  'venstre-nede': { x: 12, y: 65 },
+  'hoyre-nede': { x: 88, y: 65 },
+}
+// Der innsatsen ligger som en chips-stabel: inne på filten foran setet, utenfor boardet.
+const INNSATS: Record<string, Punkt> = {
+  bunn: { x: 50, y: 62 },
+  topp: { x: 65, y: 21 }, // til siden, så den ikke havner under boblen
+  venstre: { x: 23, y: 59 },
+  hoyre: { x: 77, y: 59 },
+  'venstre-oppe': { x: 27, y: 30 },
+  'hoyre-oppe': { x: 73, y: 30 },
+  'venstre-nede': { x: 27, y: 61 },
+  'hoyre-nede': { x: 73, y: 61 },
 }
 const MIDT: Punkt = { x: 50, y: 47 } // potten
+// Fargen på avataren til hver bot (sete 1–5).
+const FARGER = ['#4f7cac', '#9b5ea8', '#c27c3a', '#3f8f8a', '#b9505e']
 
 // Gjør handlingen; er den ugyldig, gjør reservehandlingen (check eller fold).
 function trygg(okt: Okt, sete: number, h: Handling, syn: Syn): Okt {
@@ -105,7 +119,9 @@ export function Bord(props: { okt: Okt; oppdater: Oppdater; onMeny: () => void; 
   if (okt.ferdig && okt.form === 'cash') return <CashSlutt okt={okt} onNytt={onNytt} />
 
   const ferdig = hand.fase === 'ferdig'
-  const punkter = PLASSER[okt.deltakere.length].map((p) => PUNKT[p])
+  const plasser = PLASSER[okt.deltakere.length]
+  const punkter = plasser.map((p) => PUNKT[p])
+  const innsatser = plasser.map((p) => INNSATS[p])
   const bob = bobler(syn)
   const vant = ferdig ? vinnere(syn) : new Set<number>()
   const uthevet = ferdig ? vinnerKort(syn) : null
@@ -114,7 +130,7 @@ export function Bord(props: { okt: Okt; oppdater: Oppdater; onMeny: () => void; 
   return (
     <main className="spill">
       <Topplinje okt={okt}>
-        <Meny inn={inn} endre={endreInn} onMeny={onMeny} onAvslutt={avslutt} />
+        <Meny inn={inn} endre={endreInn} onMeny={onMeny} onAvslutt={avslutt} logg={{ nr: hand.nr, linjer: loggLinjer(syn) }} />
       </Topplinje>
 
       <div className={`bord n${okt.deltakere.length}`}>
@@ -144,7 +160,7 @@ export function Bord(props: { okt: Okt; oppdater: Oppdater; onMeny: () => void; 
             key={i}
             spiller={s}
             deltaker={okt.deltakere[i]}
-            plass={PLASSER[okt.deltakere.length][i]}
+            plass={plasser[i]}
             punkt={punkter[i]}
             nr={hand.nr}
             utdeling={(i - syn.knapp - 1 + syn.spillere.length) % syn.spillere.length}
@@ -155,10 +171,27 @@ export function Bord(props: { okt: Okt; oppdater: Oppdater; onMeny: () => void; 
             vinner={vant.has(i)}
             uthevet={uthevet}
             stil={okt.niva === 'blandet' && okt.deltakere[i].bot ? BOTER[okt.deltakere[i].bot].navn : null}
+            hand={i === 0 && s.iHand && !s.foldet ? minHand(syn.mineKort, syn.board) : null}
           />
         ))}
 
-        <Chipsflyt syn={syn} punkter={punkter} />
+        {syn.spillere.map(
+          (s, i) =>
+            s.satsetRunde > 0 && (
+              <div key={`i${i}`} className="innsats" style={{ left: `${innsatser[i].x}%`, top: `${innsatser[i].y}%` }}>
+                <span className="stabel" aria-hidden>
+                  <i className="chip" />
+                  <i className="chip" />
+                  {s.satsetRunde >= syn.blinds.big * 3 && <i className="chip" />}
+                </span>
+                <span key={s.satsetRunde} className="innsats-tall">
+                  {s.satsetRunde}
+                </span>
+              </div>
+            ),
+        )}
+
+        <Chipsflyt syn={syn} punkter={punkter} innsatser={innsatser} />
       </div>
 
       <div className="under">
@@ -174,18 +207,9 @@ export function Bord(props: { okt: Okt; oppdater: Oppdater; onMeny: () => void; 
             {syn.tur !== null && `${syn.spillere[syn.tur].navn} tenker …`}
           </p>
         ) : (
-          <EtterHand key={hand.nr} okt={okt} syn={syn} inn={inn} oppdater={oppdater} onNytt={onNytt} />
+          <EtterHand key={hand.nr} okt={okt} inn={inn} oppdater={oppdater} onNytt={onNytt} />
         )}
       </div>
-
-      <details className="logg">
-        <summary>Hånd {hand.nr}: logg</summary>
-        <ol>
-          {loggLinjer(syn).map((l, i) => (
-            <li key={i}>{l}</li>
-          ))}
-        </ol>
-      </details>
     </main>
   )
 }
@@ -202,19 +226,18 @@ function sluttBoble(syn: Syn, sete: number): Boble | null {
   return null
 }
 
-// Midt på filten: potten og hånden din, eller hvem som vant når hånden er ferdig.
+// Midt på filten: potten, eller hvem som vant når hånden er ferdig.
 function Midten({ syn }: { syn: Syn }) {
-  if (syn.fase === 'ferdig') {
-    const [hoved, ...flere] = resultatLinjer(syn)
+  if (syn.fase === 'ferdig')
     return (
       <div className="midten">
-        <div className="vinnerlinje">{hoved}</div>
-        {flere.length > 0 && <div className="pott-liten">+ {flere.length} side pot</div>}
+        <div className="vinnerlinje">
+          {resultatLinjer(syn).map((l, i) => (
+            <div key={i}>{l}</div>
+          ))}
+        </div>
       </div>
     )
-  }
-  const meg = syn.spillere[0]
-  const hand = !meg.foldet && meg.iHand ? minHand(syn.mineKort, syn.board) : null
   return (
     <div className="midten">
       <div className="pott">
@@ -230,18 +253,13 @@ function Midten({ syn }: { syn: Syn }) {
           ))
         )}
       </div>
-      {hand && (
-        <div className="min-hand" aria-label="Hånden din">
-          {hand}
-        </div>
-      )}
     </div>
   )
 }
 
 // Chips som glir: innsatsene inn i potten når en runde er ferdig, potten til vinneren til slutt.
 // Utregnet fra loggen, så samme tilstand alltid gir samme bilde (ingen husking mellom tegninger).
-function Chipsflyt({ syn, punkter }: { syn: Syn; punkter: Punkt[] }) {
+function Chipsflyt({ syn, punkter, innsatser }: { syn: Syn; punkter: Punkt[]; innsatser: Punkt[] }) {
   const runder = innsatsPerRunde(syn)
   let sisteRunde = 0
   let runde = 0
@@ -254,7 +272,7 @@ function Chipsflyt({ syn, punkter }: { syn: Syn; punkter: Punkt[] }) {
   const flyt: ReactNode[] = []
   if (samlet)
     runder[sisteRunde].forEach((belop, sete) => {
-      if (belop > 0) flyt.push(<Flytt key={`inn-${syn.nr}-${sisteRunde}-${sete}`} fra={punkter[sete]} til={MIDT} />)
+      if (belop > 0) flyt.push(<Flytt key={`inn-${syn.nr}-${sisteRunde}-${sete}`} fra={innsatser[sete]} til={MIDT} />)
     })
   if (ferdig)
     for (const sete of vinnere(syn))
@@ -296,22 +314,19 @@ function useLyder(syn: Syn, pa: boolean) {
   }, [syn, pa])
 }
 
+// Én tynn linje øverst: spillform, blinds og hånd/nivå til venstre, resultat eller spillere igjen til høyre.
 function Topplinje({ okt, children }: { okt: Okt; children: ReactNode }) {
   const b = blindsFor(okt)
   if (okt.form === 'cash') {
     const r = resultatCash(okt) // etter forrige hånd
     return (
       <header className="topplinje">
-        <div>
-          <b>Cash game</b>
-          <span className="demp">
-            Blinds {b.small}/{b.big}
-          </span>
+        <div className="info">
+          <b>Cash</b> · {b.small}/{b.big} <span className="demp">· Hånd {okt.handNr}</span>
         </div>
-        <div className="hoyre">
-          <span className="demp">Resultat</span>
-          <b className={r > 0 ? 'pluss' : r < 0 ? 'minus' : ''}>{r > 0 ? `+${r}` : r}</b>
-        </div>
+        <b className={`hoyre ${r > 0 ? 'pluss' : r < 0 ? 'minus' : ''}`} title="Resultat">
+          {r > 0 ? `+${r}` : r}
+        </b>
         {children}
       </header>
     )
@@ -320,18 +335,13 @@ function Topplinje({ okt, children }: { okt: Okt; children: ReactNode }) {
   const iSpill = okt.deltakere.filter((d) => !d.ute).length
   return (
     <header className="topplinje">
-      <div>
-        <b>
-          Nivå {niva(okt) + 1} · {b.small}/{b.big}
-        </b>
-        <span className="demp">{igjen === null ? 'Siste nivå' : igjen === 1 ? 'Siste hånd på nivået' : `Nytt nivå om ${igjen} hender`}</span>
+      <div className="info">
+        <b>Nivå {niva(okt) + 1}</b> · {b.small}/{b.big}{' '}
+        <span className="demp">· {igjen === null ? 'siste nivå' : igjen === 1 ? 'nytt nivå neste hånd' : `nytt nivå om ${igjen}`}</span>
       </div>
-      <div className="hoyre">
-        <span className="demp">Spillere igjen</span>
-        <b>
-          {iSpill}/{okt.deltakere.length}
-        </b>
-      </div>
+      <span className="hoyre" title="Spillere igjen">
+        <b>{iSpill}</b>/{okt.deltakere.length} igjen
+      </span>
       {children}
     </header>
   )
@@ -351,14 +361,21 @@ function Plass(props: {
   vinner: boolean
   uthevet: Set<Kort> | null
   stil: string | null // personligheten, når nivået er Blandet
+  hand?: string | null // navnet på hånden din (bare ditt sete)
 }) {
-  const { spiller: s, deltaker: d, plass, punkt, nr, utdeling, antall, knapp, tur, boble, vinner, uthevet, stil } = props
+  const { spiller: s, deltaker: d, plass, punkt, nr, utdeling, antall, knapp, tur, boble, vinner, uthevet, stil, hand } = props
   const meg = s.sete === 0
-  const klasser = ['plass', plass, tur && 'tur', s.foldet && 'foldet', vinner && 'vinner', !s.iHand && 'ute']
-  const storrelse = meg ? 'middels' : 'liten'
+  const klasser = ['plass', plass, tur && 'tur', s.foldet && 'foldet', vinner && 'vinner', !s.iHand && 'ute', s.kort && !meg && 'apne']
+  const storrelse = meg ? 'stor' : 'liten'
   // Kortene glir ut fra midten av bordet, ett om gangen rundt bordet.
   const plassStil = { left: `${punkt.x}%`, top: `${punkt.y}%`, '--dx': MIDT.x - punkt.x, '--dy': MIDT.y - punkt.y } as CSSProperties
   const utdelt = (k: number) => ({ animationDelay: `${(utdeling + k * antall) * 70}ms` })
+  const stack = d.ute ? `Ute · ${d.plass}. plass` : !s.iHand ? 'Står over' : s.allIn ? 'All-in' : s.stack
+  const dealer = knapp && (
+    <span className="knapp-merke" title="Dealer">
+      D
+    </span>
+  )
 
   return (
     <div className={klasser.filter(Boolean).join(' ')} style={plassStil}>
@@ -377,25 +394,28 @@ function Plass(props: {
             ? [0, 1].map((j) => <KortRygg key={`${nr}-r${j}`} storrelse={storrelse} klasse="utdelt" stil={utdelt(j)} />)
             : null}
       </div>
-      <div className="plass-boks">
-        <div className="plass-navn">
-          <span>{s.navn}</span>
-          {knapp && (
-            <span className="knapp-merke" title="Dealer">
-              D
-            </span>
-          )}
+      {meg ? (
+        <div className="min-stripe">
+          <span className="plass-navn">
+            {dealer}
+            {s.navn}
+          </span>
+          <span className="plass-stack">{stack}</span>
+          {hand && <span className="min-hand">{hand}</span>}
         </div>
-        {stil && <div className="plass-stil">{stil}</div>}
-        <div className="plass-stack">
-          {d.ute ? `Ute · ${d.plass}. plass` : !s.iHand ? 'Står over' : s.allIn ? 'All-in' : s.stack}
-        </div>
-        {s.satsetRunde > 0 && (
-          <div className="innsats">
-            <i className="chip" /> {s.satsetRunde}
+      ) : (
+        <>
+          <div className="avatar" style={{ '--farge': FARGER[(s.sete - 1) % FARGER.length] } as CSSProperties} aria-hidden>
+            {s.navn.slice(0, 1)}
+            {dealer}
           </div>
-        )}
-      </div>
+          <div className="plass-info">
+            <span className="plass-navn">{s.navn}</span>
+            <span className="plass-stack">{stack}</span>
+          </div>
+          {stil && <div className="plass-stil">{stil}</div>}
+        </>
+      )}
       {boble && (
         <div key={boble.nr} className={`boble ${boble.type}`}>
           {boble.tekst}
@@ -405,10 +425,9 @@ function Plass(props: {
   )
 }
 
-function EtterHand(props: { okt: Okt; syn: Syn; inn: Innstillinger; oppdater: Oppdater; onNytt: () => void }) {
-  const { okt, syn, inn, oppdater, onNytt } = props
+function EtterHand(props: { okt: Okt; inn: Innstillinger; oppdater: Oppdater; onNytt: () => void }) {
+  const { okt, inn, oppdater, onNytt } = props
   const meg = okt.deltakere[0]
-  const linjer = resultatLinjer(syn)
   let melding: string | null = null
   let knapper: ReactNode
 
@@ -439,11 +458,6 @@ function EtterHand(props: { okt: Okt; syn: Syn; inn: Innstillinger; oppdater: Op
 
   return (
     <div className="etter">
-      {linjer.map((l, i) => (
-        <p key={i} className="resultat">
-          {l}
-        </p>
-      ))}
       {melding && <p className="melding">{melding}</p>}
       <div className="knapper">{knapper}</div>
     </div>

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { TemaValg } from './Meny'
+import { useInnstillinger } from './innstillinger'
 import { CASH, MAKS_BOTER, TURNERING, type Niva, type Okt, type Spillform } from '../motor/okt'
 
 export type Valg = { form: Spillform; navn: string; antallBoter: number; niva: Niva }
@@ -40,6 +42,7 @@ const NIVAER: { niva: Niva; tittel: string; tekst: string }[] = [
 
 // Hovedmenyen. «pagar» er spillet du gikk fra, om det ikke er ferdig: da kan du fortsette det.
 export function Oppsett({ onStart, pagar, onFortsett }: { onStart: (v: Valg) => void; pagar: Okt | null; onFortsett: () => void }) {
+  const [inn, endreInn] = useInnstillinger()
   const [valg, setValg] = useState<Valg>(() => les() ?? { form: 'turnering', navn: '', antallBoter: 3, niva: 'middels' })
   const sett = (endring: Partial<Valg>) => setValg((v) => ({ ...v, ...endring }))
 
@@ -117,6 +120,8 @@ export function Oppsett({ onStart, pagar, onFortsett }: { onStart: (v: Valg) => 
       >
         {pagar ? 'Start nytt spill' : 'Start'}
       </button>
+
+      <TemaValg tema={inn.tema} endre={(tema) => endreInn({ tema })} />
     </main>
   )
 }

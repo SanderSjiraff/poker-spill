@@ -6,6 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pokerbord</title>
     <meta name="theme-color" content="#f7f3ee" />
+    <script>
+      // Mørk eller lys før første tegning, så siden ikke blinker (samme regel som brukTema i innstillinger.ts).
+      try {
+        var t = (JSON.parse(localStorage.getItem('pokerbord.innstillinger') || 'null') || {}).tema
+        var m = t === 'mork' || (t !== 'lys' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.tema = m ? 'mork' : 'lys'
+        if (m) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1a1512')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
